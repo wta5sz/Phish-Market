@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phish Market - Post-Playtest Ver.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10213f; --blue:#1e90ff; --neon:#19b8ff; --pink:#ff4fa3; --yellow:#ffd23f;
+  --cream:#fff6e5; --paper:#fffdf8; --green:#22a06b; --red:#ff3b3b; --muted:#5b6b86;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Nunito,system-ui,sans-serif;}
+body{background-image:radial-gradient(circle at 1px 1px, rgba(16,33,63,.08) 1px, transparent 0);background-size:22px 22px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:18px;margin:14px 0}
+.btn{font-weight:900;font-size:16px;border:3px solid var(--ink);border-radius:14px;padding:11px 18px;background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .08s, box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.blue{background:var(--neon)} .btn.pink{background:var(--pink);color:#fff} .btn.white{background:#fff} .btn.green{background:#5be3a1}
+.btn.sm{font-size:13px;padding:6px 10px;border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+input[type=text],input[type=number],select{font-family:inherit;font-size:16px;font-weight:800;border:3px solid var(--ink);border-radius:12px;padding:9px 11px;background:#fff;color:var(--ink);min-width:0}
+h1,h2,h3{margin:0 0 8px}
+.bungee{font-family:Bungee,Nunito,sans-serif;font-weight:400;letter-spacing:.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.logo{display:flex;align-items:center;gap:10px;justify-content:center}
+.logo .word{font-family:Bungee,sans-serif;font-size:clamp(32px,8vw,64px);color:var(--neon);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);line-height:1}
+.logo .word span{color:var(--pink)}
+.tag{display:inline-block;font-weight:900;font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:2px 9px;background:#fff}
+.banner{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-weight:800}
+.err{background:#ffe1e1;border:3px solid var(--red);border-radius:12px;padding:10px 14px;font-weight:800}
+/* avatar */
+.av{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#dff4ff;overflow:hidden;flex:none}
+.av svg{width:100%;height:100%;display:block}
+.av.big{width:120px;height:120px}
+.players{display:flex;flex-wrap:wrap;gap:10px}
+.pchip{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font-weight:900}
+.pchip.done{background:#d9fbe9}
+.pchip .av{width:36px;height:36px;border-width:2px}
+.custom{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.custom .lbl{font-weight:800;font-size:14px}
+.stepper{display:flex;gap:6px;align-items:center}
+.stepper b{min-width:22px;text-align:center}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.minilogo{font-family:Bungee;font-size:20px;color:var(--neon);-webkit-text-stroke:1px var(--ink);display:flex;gap:6px;align-items:center}
+.timer{flex:1;min-width:160px;height:26px;border:3px solid var(--ink);border-radius:999px;background:#fff;position:relative;overflow:hidden}
+.timer i{position:absolute;left:0;top:0;bottom:0;background:var(--neon);transition:width .25s linear}
+.timer.low i{background:var(--red)}
+.timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.phase{font-family:Bungee;font-size:clamp(22px,4vw,34px);text-align:center;margin:10px 0 2px}
+/* role card */
+.role{max-width:440px;margin:20px auto;text-align:center;animation:flip .7s ease}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.role .big{font-family:Bungee;font-size:44px;margin:4px 0}
+.role.infl .big{color:var(--neon);-webkit-text-stroke:1.5px var(--ink)}
+.role.scam .big{color:var(--red);-webkit-text-stroke:1.5px var(--ink)}
+.role.shop .big{color:var(--green);-webkit-text-stroke:1.5px var(--ink)}
+.secret{font-weight:900;font-size:18px;margin-top:10px}
+.prod{font-family:Bungee;font-size:26px;background:var(--yellow);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:inline-block;margin:8px 0}
+.facts{background:#e8f6ff;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-weight:800;display:inline-block}
+/* drawing */
+.drawwrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.canvasbox{border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);background:#fff;width:min(92vw,400px);aspect-ratio:1;touch-action:none}
+.canvasbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-direction:column;gap:10px;max-width:400px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw.on{outline:3px solid var(--pink);outline-offset:2px}
+.toolbtn.on{background:var(--neon)}
+.ink{height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.ink i{display:block;height:100%;background:var(--pink)}
+/* ad builder */
+.adtext{font-size:18px;line-height:2.1;font-weight:800}
+.adtext select,.adtext input{font-size:15px;padding:4px 6px;border-width:2px;border-radius:8px;vertical-align:middle}
+.adtext input[type=number]{width:96px}
+.tacs{display:flex;flex-wrap:wrap;gap:6px}
+.tacchip{display:inline-flex;align-items:center;gap:4px;font-weight:900;font-size:13px;color:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px}
+/* phones */
+.phones{display:flex;gap:clamp(8px,3vw,40px);justify-content:center;align-items:flex-start}
+.phonecol{width:min(47%,290px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone{width:100%;background:#0b1530;border-radius:30px;padding:10px 8px 14px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);position:relative;animation:slideup .7s cubic-bezier(.2,1.3,.4,1) both}
+.phonecol:nth-child(2) .phone{animation-delay:.15s}
+@keyframes slideup{from{transform:translateY(120%) rotate(6deg)}to{transform:none}}
+.notch{width:36%;height:10px;background:#000;border-radius:0 0 10px 10px;margin:0 auto 6px}
+.screen{background:#fff;border-radius:20px;overflow:hidden;font-size:clamp(10px,2.4vw,13px)}
+.appbar{background:var(--neon);color:#fff;font-family:Bungee;font-size:clamp(11px,2.6vw,15px);padding:6px 10px;display:flex;align-items:center;gap:6px;-webkit-text-stroke:.6px var(--ink)}
+.posthead{display:flex;align-items:center;gap:6px;padding:7px 8px}
+.pav{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:12px;flex:none}
+.uname{font-weight:900;word-break:break-all}
+.verified{display:inline-block;background:var(--neon);color:#fff;border-radius:50%;width:14px;height:14px;font-size:10px;line-height:14px;text-align:center;margin-left:2px}
+.sponsored{font-size:.85em;color:var(--muted);font-weight:700}
+.postimg{width:100%;aspect-ratio:1;display:block;border-top:1px solid #e5e9f0;border-bottom:1px solid #e5e9f0}
+.acts{padding:5px 8px 0;display:flex;gap:10px;font-size:1.2em;align-items:center}
+.likes{font-weight:900;font-size:.85em;margin-left:auto}
+.caption{padding:4px 8px 6px;line-height:1.45;font-weight:700}
+.blank{font-weight:900;border-radius:5px;padding:0 2px}
+.shoplink{display:block;margin:0 8px 6px;background:var(--ink);color:#fff;border-radius:8px;padding:6px 8px;font-weight:900;font-size:.9em;word-break:break-all}
+.comments{padding:0 8px 8px;font-size:.9em}
+.comments div{margin:2px 0}
+.comments b{font-weight:900}
+.hand{position:absolute;bottom:-26px;width:46px;height:60px;border-radius:24px 24px 18px 18px;border:3px solid var(--ink);z-index:-1}
+.phonecol:nth-child(1) .hand{left:-14px;transform:rotate(-18deg)}
+.phonecol:nth-child(2) .hand{right:-14px;transform:rotate(18deg)}
+/* reveal */
+.phone.scam{box-shadow:0 0 0 6px var(--red),6px 6px 0 var(--ink)}
+.phone.real{box-shadow:0 0 0 6px #33d17a,6px 6px 0 var(--ink)}
+.stamp{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:Bungee;font-size:clamp(22px,6vw,38px);padding:4px 14px;border:4px solid;border-radius:10px;background:rgba(255,255,255,.88);z-index:5;animation:stamp .5s .5s both}
+.stamp.scam{color:var(--red);border-color:var(--red)}
+.stamp.real{color:var(--green);border-color:var(--green)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}to{opacity:1}}
+.flag{background:#fff27a;outline:2px solid #e6b800;border-radius:4px}
+.shoplink.flag{color:var(--ink)}
+.tactag{display:inline-block;font-size:.75em;color:#fff;border-radius:6px;padding:0 4px;margin-left:2px;font-weight:900;vertical-align:1px}
+.mag{display:flex;gap:8px;align-items:flex-start;background:#fffbe0;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:800;font-size:14px;animation:pop .45s both;width:100%}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.mag .glass{font-size:22px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
+.confetti i{position:absolute;top:30%;width:9px;height:14px;border-radius:2px;animation:conf 1.6s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(720deg);opacity:0}}
+.result{font-weight:900;font-size:18px;text-align:center;padding:12px;border-radius:14px;border:3px solid var(--ink)}
+.result.good{background:#d9fbe9}.result.bad{background:#ffe1e1}.result.meh{background:#fff4c2}
+/* voting */
+.buy{width:100%}
+.buy.on{background:#5be3a1}
+.stars{display:flex;gap:2px;justify-content:center}
+.stars button{background:none;border:none;font-size:24px;padding:0 1px;line-height:1;color:#c7cfdd}
+.stars button.on{color:#ffbf00;text-shadow:0 0 1px var(--ink)}
+.tacopts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tacopt{font-weight:900;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:7px 10px}
+.tacopt.on{background:var(--yellow)}
+/* final */
+.lb{display:flex;flex-direction:column;gap:8px}
+.lbrow{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:900}
+.lbrow .rank{font-family:Bungee;font-size:22px;width:34px;text-align:center}
+.lbrow .score{margin-left:auto;font-size:20px;color:#c48a00;white-space:nowrap}
+.lbrow.me{background:#e8f6ff}
+.award{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px;text-align:center;font-weight:900}
+.award .e{font-size:30px}
+.lobbylist{display:flex;flex-direction:column;gap:8px}
+.lobbyitem{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:900}
+.code{font-family:Bungee;font-size:clamp(40px,10vw,72px);letter-spacing:6px;color:var(--pink);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+details summary{cursor:pointer;font-weight:900}
+.howto li{margin:4px 0}
+.fishswim{animation:swim 3s ease-in-out infinite}
+@keyframes swim{50%{transform:translateY(-6px) rotate(-4deg)}}
+.hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.hudbox{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.hudbox.cash{background:#d9fbe9}
+.market{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 18px;align-items:start}
+.listing{display:flex;flex-direction:column;align-items:center;gap:8px}
+.listing .phone{max-width:270px}
+.ctrl{width:100%;max-width:270px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--ink)}
+.ctrl .row{gap:6px}
+.ctrl .btn{flex:1}
+.pricetag{font-family:Bungee;font-size:20px;text-align:center}
+.inv{display:flex;gap:4px}
+.inv .btn{font-size:12px;padding:5px 4px}
+.clue{font-size:13px;font-weight:800;border-radius:10px;padding:6px 8px;border:2px solid var(--ink);background:#eef6ff}
+.clue.bad{background:#ffe1e1}
+.clue.good{background:#d9fbe9}
+.clue.missed{background:#fff4c2;border-style:dashed}
+.btn.on{background:#5be3a1}
+.btn.flagon{background:var(--red);color:#fff}
+.qstamp{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font-family:Bungee;font-size:clamp(20px,5vw,32px);padding:4px 12px;border:4px solid;border-radius:10px;background:rgba(255,255,255,.9);z-index:5;animation:stamp .5s .4s both;white-space:nowrap}
+.diff{max-width:620px;margin:10px auto;text-align:center}
+.diff .lvl{font-family:Bungee;font-size:28px}
+.steps{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.steps span{font-weight:900;border:3px solid var(--ink);border-radius:999px;padding:4px 12px;background:#fff;opacity:.45}
+.steps span.on{opacity:1;background:var(--yellow)}
+.pcard{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;box-shadow:3px 3px 0 var(--ink)}
+.pcard canvas{width:84px;height:84px;border:2px solid var(--ink);border-radius:10px;flex:none}
+.buyers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.buyers .av{width:30px;height:30px;border-width:2px}
+.bal{width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:800}
+.bal td,.bal th{padding:6px 8px;text-align:right;white-space:nowrap}
+.bal th{font-size:12px;color:var(--muted)}
+.bal td:first-child,.bal th:first-child{text-align:left}
+.bal tr.me td{background:#e8f6ff}
+.bal td{background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.bal td:first-child{border-left:2px solid var(--ink);border-radius:10px 0 0 10px}
+.bal td:last-child{border-right:2px solid var(--ink);border-radius:0 10px 10px 0}
+.pos{color:#1a8f5c}.neg{color:#e02424}
+.tablewrap{overflow-x:auto}
+.qbadge{display:inline-block;color:#fff;font-weight:900;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;font-size:13px}
+.v3wrap{max-width:720px;margin:0 auto}
+.coinbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.pill.coins{background:var(--yellow)}
+.pill.streak{background:#ffe0f0}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.choices .btn{font-size:clamp(15px,4vw,20px);padding:14px 6px}
+.capopts{display:flex;flex-direction:column;gap:10px}
+.capopt{text-align:left;font-weight:800;font-size:17px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.capopt.on{background:#e8f6ff;outline:3px solid var(--neon)}
+.prices{display:flex;gap:10px}
+.prices .btn{flex:1;font-size:20px}
+.single{display:flex;flex-direction:column;align-items:center;gap:10px}
+.single .phone{width:min(86vw,320px)}
+.resultcard{width:100%;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;font-weight:800;text-align:center;animation:pop .45s both;box-shadow:4px 4px 0 var(--ink)}
+.resultcard.good{background:#d9fbe9}.resultcard.bad{background:#ffe1e1}.resultcard.meh{background:#fff4c2}
+.resultcard .big{font-family:Bungee;font-size:26px}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-10px) rotate(-2deg)}40%,80%{transform:translateX(10px) rotate(2deg)}}
+.cluebox{background:#eef6ff;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;width:100%}
+.timerline{height:10px;width:100%;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.timerline i{display:block;height:100%;background:var(--neon);transition:width .25s linear}
+.timerline.low i{background:var(--red)}
+.board{display:flex;flex-direction:column;gap:8px}
+.brow{display:flex;align-items:center;gap:10px;font-weight:900}
+.brow .barw{flex:1;height:26px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.brow .barw i{display:block;height:100%;background:var(--neon);transition:width 1s ease}
+.brow.me .barw i{background:var(--pink)}
+.brow .amt{width:62px;text-align:right}
+.secretcard{text-align:center;animation:flip .7s ease}
+.badge{display:inline-block;font-family:Bungee;font-size:28px;padding:6px 16px;border:4px solid var(--ink);border-radius:14px;color:#fff;-webkit-text-stroke:1px var(--ink)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.dots span.done{background:var(--neon)}
+.dots span.cur{background:var(--yellow)}
+
+.tipov{position:fixed;inset:0;z-index:1000;background:rgba(16,33,63,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.tipbox{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px;max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;max-height:94vh;overflow:auto}
+.tipbox.wide{max-width:520px}
+.tiphead{display:flex;align-items:center;gap:8px;font-family:Bungee,sans-serif;font-size:16px;color:var(--blue)}
+.tipbox p{margin:0;font-size:17px;line-height:1.35;font-weight:800}
+.tipbox p.sub{font-size:14px;font-weight:700;color:var(--muted)}
+.tipbox ul{text-align:left;margin:0;padding-left:20px;font-size:14px;font-weight:700}
+.hastip{position:relative;cursor:help}
+.tt{display:none;position:absolute;z-index:50;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:210px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.3;text-align:left;pointer-events:none;white-space:normal}
+.hastip:hover .tt,.hastip:focus .tt,.hastip.open .tt{display:block}
+.rolebar{text-align:center;margin:8px 0;font-weight:900}
+.gallery{display:grid;gap:10px}
+.gcell{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:3px 3px 0 var(--ink);text-align:center;font-weight:800;color:var(--ink)}
+.gcell canvas{width:100%;border:2px solid var(--ink);border-radius:8px;display:block}
+.gcell.real{border-color:var(--green)}.gcell.scam{border-color:var(--red)}
+.gname{font-size:13px;margin:4px 0}
+.gstamp{font-weight:900;font-size:12px;padding:2px 8px;border-radius:999px;color:#fff;border:2px solid var(--ink)}
+.gcell.real .gstamp{background:var(--green)}.gcell.scam .gstamp{background:var(--red)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= CONTENT ================= */
+const TACTICS=[
+  {n:'Scarcity',e:'⏳',c:'#e8730c',d:'Says only a few are left so you panic-buy.'},
+  {n:'Urgency',e:'⏰',c:'#e02424',d:'A countdown or "today only" rushes your decision.'},
+  {n:'Exaggeration',e:'🤯',c:'#7c4ddb',d:'Over-the-top claims like "changed my life!"'},
+  {n:'Endorsement',e:'🌟',c:'#1f6fe5',d:'Claims someone famous or an "expert" uses it.'},
+  {n:'Bandwagon',e:'👥',c:'#1a8f5c',d:'"Everyone has one!" Pressure to fit in.'},
+  {n:'Fake Discount',e:'🏷️',c:'#e0368a',d:'A made-up "was" price makes the deal look huge.'}
+];
+const PRODUCTS=[
+  {r:'Donut Floatie',s:'Bagel Floatie',v:15},
+  {r:'Soup-Cooling Spoon',s:'Soup-Heating Spoon',v:8},
+  {r:'Pizza Sleeping Bag',s:'Pizza Blanket',v:35},
+  {r:'Inflatable Pants',s:'Inflatable Shorts',v:20},
+  {r:'Ear-Shaped Headphones',s:'Ear-Shaped Earmuffs',v:30},
+  {r:'Personal Shade Cloud',s:'Personal Thunderstorm',v:40},
+  {r:'Anti-Gravity Hover Backpack',s:'Anti-Gravity Hover Suitcase',v:45},
+  {r:'Banana Protector Case',s:'Fresh Banana Peel',v:6},
+  {r:'Toe Hats',s:'Finger Hats',v:10},
+  {r:'Glow-in-the-Dark Socks',s:'Glow-in-the-Dark Sandals',v:12}
+];
+const TEMPLATES=[
+  {tac:[0,2],parts:['Guys, ','@P',' literally ',{k:'pick',tac:2,o:['changed my life','cured my boredom forever','made me 10x cooler','is the best thing ever invented']},'!!! Grab yours for just $',{k:'price'},'! Only ',{k:'num',tac:0,l:'How many left?',d:3,max:999},' left in stock, so get them quick!!']},
+  {tac:[1,5],parts:['⏰ FLASH SALE! ','@P',' was $',{k:'num',tac:5,l:"Fake 'was' price",d:199,max:99999},', but today it\'s only $',{k:'price'},'!! Deal ends in ',{k:'pick',tac:1,o:['10 minutes','60 seconds','1 hour','midnight tonight']},'. Don\'t miss out!!']},
+  {tac:[3,4],parts:[{k:'pick',tac:3,o:['My favorite gamer','A famous pop star','A real doctor','The coolest kid at school']},' says ','@P',' is a MUST-HAVE 😍 Over ',{k:'num',tac:4,l:'How many kids have one?',d:5000,max:9999999},' kids already have one... don\'t be the only one without it! Just $',{k:'price'}]},
+  {tac:[2,1],parts:['OMG. ','@P',' is ',{k:'pick',tac:2,o:['literally magic','10/10, no notes','the only thing I need','life-changing']},' ✨ Price goes UP in ',{k:'pick',tac:1,o:['5 minutes','1 hour','3 hours','tonight']},', so buy NOW for $',{k:'price'},'!!']},
+  {tac:[4,0],parts:['Everyone is obsessed with ','@P','! ',{k:'num',tac:4,l:'Buyers this week',d:12000,max:9999999},' people bought one this week 🔥 Only ',{k:'num',tac:0,l:'How many left?',d:5,max:999},' left at $',{k:'price'},'. Once they\'re gone, they\'re GONE.']},
+  {tac:[3,5],parts:['✅ Recommended by ',{k:'pick',tac:3,o:['top doctors','a famous YouTuber','pro athletes','your favorite streamer']},'! Get ','@P',' for just $',{k:'price'},' (normally $',{k:'num',tac:5,l:"Fake 'normal' price",d:150,max:99999},')! That\'s a STEAL!!']}
+];
+const REAL_COMMENTS=[['mia.k','does it come in purple?'],['jordan_plays','got mine last week, kinda fun ngl'],['sam.t','shipping took like 4 days fyi'],['ava_r','a little pricey but it works'],['leo.m','my little brother loves his'],['nora.b','is there a size chart?']];
+const BOT_COMMENTS=[['user84720193','AMAZING product!!!!! 5 stars!!!!!'],['deal_bot_88','Best purchase ever!!! Click link!!!'],['xX_shopper_Xx_2021','WOW 😍😍😍 buy now!!!!!'],['realreviews4u','Changed my life!!!! 100% legit!!!!!']];
+const SCAM_DOMAINS=['phishmarkett.shop','phish-rnarket.co','phishmarket.deals-4u.biz','phishrnarket.shop'];
+
+/* drawing palette */
+const COLORS=['#ffffff','#ff3b3b','#ff8a1f','#ffd23f','#2ecc71','#2d7bff','#8b5cf6','#ff4fa3','#8b5a2b','#10213f','#7fd6ff'];
+/* avatar options */
+const SKINS=['#f9d7b5','#eac096','#d39b6a','#a86b3c','#7a4a26','#4b2e1a'];
+const HAIRC=['#1b1b1b','#5a3a1e','#b5712c','#e8c26a','#c0392b','#7d5fff','#2d9cdb'];
+const SHIRTS=['#2d7bff','#ff4fa3','#ffd23f','#22c55e','#ff7a29','#8b5cf6','#10213f','#ffffff'];
+const HAIRS=['Short','Long','Curly','Bun','Buzz'];
+const GLASSES=['None','Glasses','Shades'];
+const FACES=['Smile','Grin','Wow','Smirk'];
+const AVOPTS=[['Skin',SKINS.length],['Hair',HAIRS.length],['Hair color',HAIRC.length],['Shirt',SHIRTS.length],['Glasses',GLASSES.length],['Face',FACES.length]];
+
+/* ================= HELPERS ================= */
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  if(attrs) for(const k in attrs){const v=attrs[k]; if(v==null||v===false) continue;
+    if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k==='style') e.style.cssText=v;
+    else if(k.startsWith('on')&&typeof v==='function') e.addEventListener(k.slice(2).toLowerCase(),v);
+    else e.setAttribute(k,v===true?'':v);}
+  for(const c of kids.flat(9)){ if(c==null||c===false) continue; e.append(c instanceof Node?c:document.createTextNode(String(c))); }
+  return e;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const cleanName=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,14)||'Player';
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rnd=Math.random){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const slug=(s,sep)=>s.toLowerCase().replace(/[^a-z0-9]+/g,sep).replace(new RegExp('^\\'+sep+'|\\'+sep+'$','g'),'');
+function money(n){n=Number(n)||0;return Number.isInteger(n)?n.toLocaleString('en-US'):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ================= AVATARS ================= */
+function parseAv(s){const parts=String(s||'').split(',').map(x=>parseInt(x,10));return AVOPTS.map((o,i)=>Number.isInteger(parts[i])?clamp(parts[i],0,o[1]-1):0)}
+function avSVG(s){
+  const [sk,hs,hc,sh,gl,fc]=parseAv(s); const S=SKINS[sk],H=HAIRC[hc],T=SHIRTS[sh],D='#10213f';
+  let back='',front='';
+  if(hs===0) front=`<path d="M27 44 Q26 18 50 17 Q74 18 73 44 Q68 29 50 29 Q33 29 27 44Z" fill="${H}"/>`;
+  if(hs===1){back=`<path d="M25 46 Q23 15 50 15 Q77 15 75 46 L78 74 Q66 70 66 52 L34 52 Q34 70 22 74Z" fill="${H}"/>`;front=`<path d="M27 42 Q28 19 50 18 Q72 19 73 42 Q64 28 50 30 Q38 29 27 42Z" fill="${H}"/>`}
+  if(hs===2){front=[[30,32],[38,22],[50,18],[62,22],[70,32],[26,42],[74,42],[44,24],[56,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${H}"/>`).join('')}
+  if(hs===3) front=`<circle cx="50" cy="13" r="9" fill="${H}"/><path d="M27 44 Q26 19 50 18 Q74 19 73 44 Q68 29 50 29 Q33 29 27 44Z" fill="${H}"/>`;
+  if(hs===4) front=`<path d="M29 38 Q31 22 50 21 Q69 22 71 38 Q62 30 50 30 Q38 30 29 38Z" fill="${H}" opacity=".75"/>`;
+  const mouth=[`<path d="M42 55 Q50 62 58 55" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`,`<path d="M41 53 Q50 66 59 53Z" fill="${D}"/><path d="M44 54 L56 54" stroke="#fff" stroke-width="2"/>`,`<ellipse cx="50" cy="57" rx="4" ry="5" fill="${D}"/>`,`<path d="M43 57 Q52 60 58 52" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`][fc];
+  const glasses=gl===1?`<g stroke="${D}" stroke-width="2.5" fill="rgba(255,255,255,.25)"><circle cx="41" cy="45" r="7"/><circle cx="59" cy="45" r="7"/><path d="M48 45 L52 45"/></g>`:gl===2?`<g fill="${D}"><rect x="32" y="40" width="16" height="10" rx="4"/><rect x="52" y="40" width="16" height="10" rx="4"/><rect x="47" y="43" width="6" height="2.5"/></g>`:'';
+  const eyes=gl===2?'':`<circle cx="41" cy="45" r="2.8" fill="${D}"/><circle cx="59" cy="45" r="2.8" fill="${D}"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#dff4ff"/>${back}<path d="M16 102 Q18 72 50 70 Q82 72 84 102Z" fill="${T}" stroke="${D}" stroke-width="2"/><rect x="44" y="60" width="12" height="12" fill="${S}"/><circle cx="50" cy="45" r="22" fill="${S}"/>${front}${eyes}${glasses}<circle cx="35" cy="53" r="3" fill="#ff8fa3" opacity=".5"/><circle cx="65" cy="53" r="3" fill="#ff8fa3" opacity=".5"/>${mouth}</svg>`;
+}
+const avEl=(s,cls)=>h('div',{class:'av '+(cls||''),html:avSVG(s)});
+const FISH=(w=40)=>`<svg width="${w}" height="${w*.7}" viewBox="0 0 60 42" xmlns="http://www.w3.org/2000/svg"><path d="M44 21 L58 8 L56 21 L58 34Z" fill="#ff4fa3" stroke="#10213f" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="26" cy="21" rx="22" ry="15" fill="#19b8ff" stroke="#10213f" stroke-width="2.5"/><path d="M20 10 Q26 21 20 32" stroke="#10213f" stroke-width="2" fill="none"/><circle cx="12" cy="17" r="3.2" fill="#10213f"/><circle cx="11" cy="16" r="1" fill="#fff"/><path d="M5 25 Q8 27 11 25" stroke="#10213f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ================= DRAWING CODEC ================= */
+const ALPH=(()=>{let s='';for(let c=35;c<=126;c++) if(c!==92) s+=String.fromCharCode(c);return s})();
+const G_=90;
+function enc(dr){let s=ALPH[dr.bg];for(const st of dr.s){s+='!'+ALPH[st.c]+ALPH[st.w];for(const [x,y] of st.p) s+=ALPH[x]+ALPH[y];}return s}
+function dec(str){
+  const dr={bg:0,s:[]}; if(typeof str!=='string'||!str.length) return dr;
+  const ix=ch=>ALPH.indexOf(ch); dr.bg=clamp(ix(str[0]),0,COLORS.length-1);
+  let i=1,cur=null;
+  while(i<str.length){
+    if(str[i]==='!'){cur={c:clamp(ix(str[i+1]),0,COLORS.length-1),w:ix(str[i+2])===1?1:0,p:[]};dr.s.push(cur);i+=3}
+    else{ if(cur&&i+1<str.length){const x=ix(str[i]),y=ix(str[i+1]); if(x>=0&&x<G_&&y>=0&&y<G_) cur.p.push([x,y]);} i+=2 }
+  }
+  return dr;
+}
+function paint(cv,dr){
+  const ctx=cv.getContext('2d'),W=cv.width,k=W/(G_-1);
+  ctx.fillStyle=COLORS[dr.bg]||'#fff';ctx.fillRect(0,0,W,W);ctx.lineCap='round';ctx.lineJoin='round';
+  for(const pass of [1,0]) for(const st of dr.s){ if(st.w!==pass||!st.p.length) continue;
+    ctx.strokeStyle=ctx.fillStyle=pass?COLORS[st.c]:'#10213f'; const lw=pass?W*0.065:W*0.016; ctx.lineWidth=lw;
+    if(st.p.length===1){ctx.beginPath();ctx.arc(st.p[0][0]*k,st.p[0][1]*k,lw/2,0,7);ctx.fill();continue}
+    ctx.beginPath();ctx.moveTo(st.p[0][0]*k,st.p[0][1]*k);for(let j=1;j<st.p.length;j++) ctx.lineTo(st.p[j][0]*k,st.p[j][1]*k);ctx.stroke();
+  }
+}
+
+
+/* ================= V3: SIMPLE & FUN ================= */
+const START=50, ROUNDS=3, PRICES=[5,15,30], DRAW_SECS=45, SHOP_SECS=15;
+const CAPS=[
+  [0,P=>`Only 3 ${P}s left in the WHOLE world 😱 Grab yours before they're gone!!`],
+  [1,P=>`⏰ 10 MINUTES LEFT to get ${P} at this price!! Hurry!!`],
+  [2,P=>`${P} literally changed my life. 10/10, no notes 🤯`],
+  [3,P=>`A famous pop star uses ${P} every single day ✨`],
+  [4,P=>`Everyone at school already has ${P}. Do you?? 👀`],
+  [5,P=>`${P} was $99… but TODAY ONLY it's a steal!! 🏷️`]
+];
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const saved=lsGet('phish_me')||{};
+const ME={name:cleanName(saved.name||''),av:saved.av||AVOPTS.map(([_,c])=>Math.floor(Math.random()*c)).join(',')};
+if(!saved.name) ME.name='';
+const saveMe=()=>lsSet('phish_me',{name:ME.name,av:ME.av});
+let G=null;
+
+/* ================= TUTORIAL ================= */
+const TROUNDS=2;
+const SPOT=['Real shops rarely shout exact tiny stock numbers like "only 3 left!". Ask yourself if the claim feels made up.','A ticking clock is meant to rush you. Real deals rarely vanish in 10 minutes.','Over-the-top praise ("changed my life!") with no real details is a warning sign.','Anyone can say a celebrity or doctor uses it. Look for proof, not just a name.','"Everyone has one!" is pressure to fit in. It says nothing about quality.','A crossed-out "was" price can be invented. Be wary of deals that look too good.'];
+/* drawing DSL: builds strokes for the game's own codec */
+const gi=v=>clamp(Math.round(v),0,G_-1);
+const ell=(cx,cy,rx,ry,n=28)=>Array.from({length:n+1},(_,k)=>{const t=k/n*Math.PI*2;return [cx+Math.cos(t)*rx,cy+Math.sin(t)*ry]});
+const rect=(x,y,w,h_)=>[[x,y],[x+w,y],[x+w,y+h_],[x,y+h_],[x,y]];
+const ln=(c,w,...pts)=>({c,w,p:pts.map(q=>q.map(gi))});
+const ol=poly=>ln(9,0,...poly), dot=(c,x,y)=>ln(c,1,[x,y]);
+const bar=(x1,y1,x2,y2,w)=>{const dx=y1-y2,dy=x2-x1,l=Math.hypot(dx,dy)||1,ux=dx/l*w/2,uy=dy/l*w/2;return [[x1+ux,y1+uy],[x2+ux,y2+uy],[x2-ux,y2-uy],[x1-ux,y1-uy],[x1+ux,y1+uy]]};
+function fillP(c,poly){ const out=[],ys=poly.map(q=>q[1]),y0=Math.min(...ys),y1=Math.max(...ys);
+  for(let y=y0+2.6;y<=y1-2.6+.01;y+=4.2){ const xs=[]; for(let i=0;i<poly.length-1;i++){const [ax,ay]=poly[i],[bx,by]=poly[i+1]; if((ay<=y&&by>y)||(by<=y&&ay>y)) xs.push(ax+(y-ay)/(by-ay)*(bx-ax));} xs.sort((a,b)=>a-b);
+    for(let i=0;i+1<xs.length;i+=2) if(xs[i+1]-xs[i]>5.4) out.push(ln(c,1,[xs[i]+2.7,y],[xs[i+1]-2.7,y])); } return out; }
+const sh=(c,poly)=>[...fillP(c,poly),ol(poly)];
+function uni(cs){ const pts=[]; cs.forEach(([cx,cy,r],i)=>{ for(let k=0;k<36;k++){const t=k/36*6.2832,x=cx+Math.cos(t)*r,y=cy+Math.sin(t)*r; if(!cs.some(([ox,oy,or],j)=>j!==i&&Math.hypot(x-ox,y-oy)<or-.3)) pts.push([x,y]);} });
+  const mx=pts.reduce((s,q)=>s+q[0],0)/pts.length,my=pts.reduce((s,q)=>s+q[1],0)/pts.length; pts.sort((a,b)=>Math.atan2(a[1]-my,a[0]-mx)-Math.atan2(b[1]-my,b[0]-mx)); return pts.concat([pts[0]]); }
+const D_DONUT=()=>{const o=ell(45,47,34,28),i=ell(45,47,11,8);
+  return enc({bg:10,s:[...sh(7,o),...fillP(10,i),ol(i),...[[24,36,3],[36,26,0],[54,25,4],[66,36,5],[70,50,3],[62,64,0],[44,69,4],[26,62,5],[20,48,3]].map(([x,y,c])=>dot(c,x,y)),ln(9,0,[6,84],[12,81],[18,84],[24,81]),ln(9,0,[62,84],[68,81],[74,84],[80,81])]})};
+const D_CLOUD=()=>{const cl=uni([[30,28,13],[46,22,16],[62,28,13],[40,34,12],[54,35,12]]);
+  return enc({bg:10,s:[...sh(0,cl),...sh(3,ell(80,10,7,7)),...sh(2,ell(46,69,6,6)),dot(5,46,79),ln(9,0,[46,75],[46,84]),ln(9,0,[38,78],[54,78]),dot(9,40,27),dot(9,52,27),ln(9,0,[42,33],[46,36],[50,33]),ln(9,0,[46,50],[46,60])]})};
+const D_SOCKS=()=>{const s=[]; [0,40].forEach(dx=>{ const cuff=[[10+dx,10],[28+dx,10],[28+dx,20],[10+dx,20],[10+dx,10]];
+    s.push(...sh(4,[[10,10],[28,10],[28,42],[40,52],[42,66],[34,74],[18,70],[10,54],[10,10]].map(([x,y])=>[x+dx,y])),...fillP(3,cuff),ol(cuff),ln(0,1,[16+dx,26],[16+dx,38])); });
+  return enc({bg:9,s:[...s,dot(0,6,6),dot(0,84,8),dot(0,4,50),dot(0,86,56),dot(0,47,84)]})};
+const D_BANANA=()=>{const win=rect(20,26,50,44),ban=[[26,34],[24,48],[32,62],[46,68],[62,64],[70,52],[66,50],[58,58],[46,60],[36,54],[34,40],[30,34],[26,34]];
+  return enc({bg:10,s:[...sh(5,rect(12,16,66,62)),...sh(8,rect(34,6,22,10)),...fillP(0,win),ol(win),...sh(3,ban),dot(8,27,33),dot(8,69,51),dot(3,45,21)]})};
+const D_SPOON=()=>enc({bg:0,s:[...sh(10,ell(34,30,17,21)),...sh(5,bar(42,48,74,82,7)),ln(9,0,[34,19],[34,41]),ln(9,0,[25,24],[43,36]),ln(9,0,[25,36],[43,24]),...sh(10,rect(58,12,14,14)),...sh(2,[[6,66],[36,66],[32,82],[10,82],[6,66]]),ln(9,0,[16,60],[19,56],[16,52]),ln(9,0,[26,60],[29,56],[26,52])]});
+const D_PANTS=()=>enc({bg:3,s:[...sh(6,[[28,10],[62,10],[66,28],[72,50],[76,82],[52,82],[46,54],[44,54],[38,82],[14,82],[18,50],[24,28],[28,10]]),...sh(7,rect(28,10,34,8)),ln(9,0,[22,34],[68,34]),ln(9,0,[17,66],[41,66]),ln(9,0,[49,66],[73,66]),ln(0,1,[27,26],[23,44]),ln(0,1,[24,58],[22,72])]});
+/* fixed script. prod = index in PRODUCTS; no item repeats anywhere in the tutorial */
+const TUT=[
+ {me:{prod:2,real:true,surface:'polished',bad:[],seed:7001},ch:['bfb','bbs','ssf'],bots:[
+   {prod:0,real:true,name:'Donut Floatie',surface:'imperfect',bad:[],cap:2,price:15,seed:1101,d:D_DONUT()},
+   {prod:5,real:false,name:'Personal Thunderstorm',surface:'scam',bad:['user','link','comments'],cap:0,price:5,seed:1102,d:D_CLOUD()},
+   {prod:9,real:false,name:'Glow-in-the-Dark Socks',surface:'scam',bad:['link'],cap:5,price:30,seed:1103,d:D_SOCKS()}]},
+ {me:{prod:8,real:false,surface:'scam',bad:['link','comments'],seed:7002},ch:['ffb','bbs','sbf'],bots:[
+   {prod:7,real:true,name:'Banana Protector Case',surface:'polished',bad:[],cap:3,price:15,seed:2101,d:D_BANANA()},
+   {prod:1,real:false,name:'Soup-Heating Spoon',surface:'scam',bad:['user','comments'],cap:1,price:5,seed:2102,d:D_SPOON()},
+   {prod:3,real:true,name:'Inflatable Pants',surface:'imperfect',bad:[],cap:4,price:15,seed:2103,d:D_PANTS()}]}];
+{ const all=TUT.flatMap(r=>[r.me.prod,...r.bots.map(b=>b.prod)]); console.assert(new Set(all).size===all.length,'tutorial repeats an item'); }
+
+function newGame(){
+  const BOTS=[['Maya','1,0,2,3,0,0'],['Leo','3,1,4,0,1,1'],['Zoe','5,2,0,5,2,2']];
+  const players=[{name:ME.name||'You',av:ME.av,bot:false}].concat(BOTS.map(([n,av])=>({name:n,av,bot:true})));
+  players.forEach(q=>Object.assign(q,{coins:START,st:{caught:0,phished:0,good:0,oops:0}}));
+  G={tut:true,round:0,players,ads:[],streak:0,best:0}; startRound();
+}
+function startRound(){
+  const R=TUT[G.round], P=PRODUCTS[R.me.prod];
+  const mk=(i,o)=>({seller:i,prod:o.prod,real:o.real,name:o.name,surface:o.surface,bad:o.bad||[],seed:o.seed,d:o.d||null,cap:o.cap||0,price:o.price||15});
+  G.ads=[mk(0,{...R.me,name:R.me.real?P.r:P.s})].concat(R.bots.map((b,i)=>mk(i+1,b)));
+  G.queue=[1,2,3]; G.qi=0; G.my=[]; go('secret');
+}
+/* uniform tutorial popup; pauses the running timer until closed */
+function popup(kids,o={}){
+  const ov=h('div',{class:'tipov'});
+  const close=()=>{ ov.remove(); if(pausedAt){t0+=Date.now()-pausedAt;pausedAt=0;} };
+  ov.append(h('div',{class:'tipbox'+(o.wide?' wide':'')},h('div',{class:'tiphead',html:FISH(34)+'<span>'+(o.head||'Tutorial tip')+'</span>'}),...kids,h('button',{class:'btn pink',onclick:close},o.btn||'Got it!')));
+  document.body.append(ov); if(dur&&!pausedAt) pausedAt=Date.now();
+}
+const tip=(paras,ul)=>popup([...paras.map((s,i)=>h('p',{class:i?'sub':''},s)),ul?h('ul',null,ul.map(s=>h('li',null,s))):null]);
+function tutTip(){
+  const a=G.ads[0], sc=!a.real, r=G.round, ph=G.phase;
+  if(ph==='secret') tip([`You're ${sc?'a':'an'} ${sc?'scammer':'influencer'} selling a ${sc?'fake':'legit'} ${a.name} this round, keep your role secret! Other players are given different items and different roles!`,
+    sc?'As a scammer you earn coins from every buyer you fool, but lose 💰10 each time a shopper flags your ad.':'As an influencer you sell the real thing. Earn coins from every shopper who buys, so make it tempting!']);
+  else if(ph==='draw') tip(['Draw your item!',`You have ${DRAW_SECS} seconds. Pick colors, use 🖊️ Outline for details, then tap ✅ Done! The clock is paused while this tip is open.`]);
+  else if(ph==='ad') tip(['Now you get to pick the description of your advertisement! Hover over each tactic to learn more about them.',
+    'Tactics are the tricks ads use to nudge shoppers. Honest ads and scams both use them, so a tactic alone doesn\'t prove a scam.'+(sc?' As a scammer, rushing people works well!':''),
+    'Then set a price: cheaper sells to more shoppers, pricier earns more per sale. When you\'re ready, post it!']);
+  else if(ph==='shop'&&G.qi===0) tip([r?'Shopping time again! Look closely at each post before you choose.':'Time to shop! Inspect each post for anything suspicious: the username, the link, the comments, the likes, and the price.',
+    'Buy products that look legit, flag ones that look suspicious, and skip if you\'re unsure. Scams don\'t always show every red flag, so one suspicious detail is enough!','Here\'s how your choices change your 💰:'],
+    ['🛒 Buy a real item: +💰5','🛒 Buy a scam: you lose the price, and the scammer keeps it','🚩 Flag a scam: +💰10 (the scammer loses 10)','🚩 Flag a real item: −💰5','🙅 Skip: nothing changes']);
+  else if(ph==='roundend'&&!r) tip(['Round over! Here\'s every ad from this round, and whether it was legit or fake.','Tap any ad to see the tactic it used and the clues to look out for.']);
+}
+function galleryCard(){
+  const list=G.ads.map((a,i)=>a?[a,i]:null).filter(Boolean), cols=Math.ceil(Math.sqrt(list.length));
+  return h('div',{class:'card'},h('h3',null,'📸 Round gallery'),h('p',{class:'small muted',style:'margin:0 0 8px'},'Tap an ad to see its tactic and the clues to look out for.'),
+    h('div',{class:'gallery',style:'grid-template-columns:repeat('+cols+',1fr)'},list.map(([a,i])=>{ const cv=h('canvas',{width:'220',height:'220'}); paint(cv,dec(a.d));
+      return h('button',{class:'gcell '+(a.real?'real':'scam'),onclick:()=>adDetail(a)},cv,h('div',{class:'gname'},a.name),h('div',{class:'small'},i?G.players[i].name:'You'),h('span',{class:'gstamp'},a.real?'REAL ✓':'SCAM 🎣'));})));
+}
+function adDetail(a){
+  const t=CAPS[a.cap][0], ph=phoneEl(a,{reveal:true}); ph.style.width='min(70vw,250px)';
+  popup([h('div',{class:'single'},ph),h('p',null,a.real?'✅ This ad was legit':'🎣 This ad was a scam'),
+    h('p',{class:'sub'},'Tactic used: ',tacChip(t),' ',SPOT[t]),
+    h('ul',null,cluesFor(a).map(c=>h('li',null,c)))],{head:a.name,wide:true,btn:'Close'});
+}
+function roleBar(a){ return h('div',{class:'rolebar'},'🎭 Your role: ',h('span',{class:'badge',style:'background:'+(a.real?'#1a8f5c':'#e02424')},a.real?'INFLUENCER ✅ (legit item)':'SCAMMER 🎣 (fake item)')); }
+
+/* ---------- phone ---------- */
+function bits(a){
+  const rnd=mulberry(a.seed), s=slug(a.name,'_'), sl=slug(a.name,'-'), bad=a.bad||[], imp=a.surface==='imperfect';
+  const bU=bad.includes('user'), bL=bad.includes('link'), bC=bad.includes('comments');
+  const r4=()=>1000+Math.floor(rnd()*9000);
+  return {bU,bL,bC,
+    user:bU?s.replace(/e/g,'3').slice(0,12)+'_d3als'+r4():imp?['bobs','tinas','mikes'][Math.floor(rnd()*3)]+'_'+s.slice(0,10)+'_shop':s+'.official',
+    ver:a.real&&!imp,
+    link:bL?SCAM_DOMAINS[Math.floor(rnd()*SCAM_DOMAINS.length)]+'/'+sl:'phishmarket.shop/'+(imp?'sellers/':'')+sl,
+    comments:bC?shuffle(BOT_COMMENTS,rnd).slice(0,2):imp?shuffle([['dev.p','took a while to ship but it\'s legit'],['kai_r','pic is kinda blurry lol'],['jen.w','small shop, good quality!']],rnd).slice(0,2):shuffle(REAL_COMMENTS,rnd).slice(0,2),
+    likes:bC?(90+Math.floor(rnd()*9))+'.'+Math.floor(rnd()*9)+'K likes':imp?(12+Math.floor(rnd()*80))+' likes':(800+Math.floor(rnd()*1400)).toLocaleString('en-US')+' likes',
+    pav:bU?'#ff8a1f':imp?'#8b5cf6':'#19b8ff'};
+}
+function phoneEl(a,opts={}){
+  const b=bits(a), rv=!!opts.reveal, fU=rv&&b.bU?' flag':'', fL=rv&&b.bL?' flag':'', fC=rv&&b.bC?' flag':'', T=TACTICS[CAPS[a.cap][0]];
+  const cv=h('canvas',{class:'postimg',width:'440',height:'440'}); paint(cv,dec(opts.d!==undefined?opts.d:a.d));
+  const phone=h('div',{class:'phone'+(rv?(a.real?' real':' scam'):'')},h('div',{class:'notch'}),h('div',{class:'screen'},
+    h('div',{class:'appbar',html:FISH(22)+'<span>phish market</span>'}),
+    h('div',{class:'posthead'},h('div',{class:'pav',style:'background:'+b.pav},b.user[0].toUpperCase()),h('div',null,h('div',{class:'uname'+fU},'@'+b.user,b.ver?h('span',{class:'verified'},'✓'):null),h('div',{class:'sponsored'},'Sponsored · $'+a.price))),
+    cv,
+    h('div',{class:'acts'},'♡','💬','↗',h('span',{class:'likes'+fC},b.likes)),
+    h('div',{class:'caption'},h('b',null,'@'+b.user+' '),CAPS[a.cap][1](a.name),rv?h('span',{class:'tactag',style:'background:'+T.c},T.e+' '+T.n):null),
+    h('div',{class:'shoplink'+fL},'🛒 Shop now · '+b.link),
+    h('div',{class:'comments'+fC},b.comments.map(([u,c])=>h('div',null,h('b',null,u+' '),c)))));
+  if(rv){ phone.append(h('div',{class:'stamp '+(a.real?'real':'scam')},a.real?'REAL ✓':'SCAM!'));
+    if(a.real){const cf=h('div',{class:'confetti'});for(let k=0;k<30;k++)cf.append(h('i',{style:`left:${10+Math.random()*80}%;background:${COLORS[1+k%8]};--dx:${(Math.random()-.5)*260}px;--dy:${-80-Math.random()*220}px;animation-delay:${.3+Math.random()*.3}s`}));phone.append(cf);} }
+  return phone;
+}
+function cluesFor(a){
+  if(a.real) return a.surface==='imperfect'?['🧢 Small shop with few likes, but 100% real. Messy doesn\'t mean scam!']:['✅ Verified seller, real link (phishmarket.shop), normal comments.'];
+  const bad=a.bad||[], K=['user','link','comments'], m={user:'🔍 Weird username with numbers and "d3als"',link:'🔍 Fake link that isn\'t phishmarket.shop',comments:'🔍 Copy-paste bot comments with tons of !!!!'};
+  const out=K.filter(k=>bad.includes(k)).map(k=>m[k]), ok=K.filter(k=>!bad.includes(k)).map(k=>({user:'username',link:'link',comments:'comments'}[k]));
+  if(ok.length) out.push('🎭 Scams don\'t show every red flag. The '+ok.join(' and ')+' looked normal here, so one clue is enough to flag it!');
+  return out;
+}
+/* apply one shopper's choice; returns coin change for shopper */
+function applyChoice(si,a,ch){
+  const p=G.players[si], sell=G.players[a.seller]; let d=0;
+  if(ch==='buy'){ sell.coins+=a.price; a.sales=(a.sales||0)+1; if(a.real){d=5;p.st.good++;} else {d=-a.price;p.st.phished++;} }
+  else if(ch==='flag'){ a.flags=(a.flags||0)+1; if(a.real){d=-5;p.st.oops++;} else {d=10;p.st.caught++;sell.coins-=10;} }
+  p.coins+=d; return d;
+}
+
+/* ================= UI ================= */
+const app=$('#app'); let upd=null, onTimeout=null, t0=0, dur=0, pausedAt=0;
+function go(phase){ G.phase=phase; render(); }
+function render(){ document.querySelectorAll('.tipov').forEach(e=>e.remove()); pausedAt=0; app.innerHTML=''; upd=null; onTimeout=null; dur=0; const v=G?({secret:secretView,draw:drawView,ad:adView,shop:shopView,roundend:roundEndView,final:finalView,lobby:lobbyView,mwait:mwaitView}[G.phase])():(MODE?(MODE==='multi'&&!FMT?fmtView():homeView()):modeView()); app.append(h('div',{class:'v3wrap'},v.el)); upd=v.upd||null; if(v.timer){t0=Date.now();dur=v.timer;onTimeout=v.timeout;} window.scrollTo(0,0); if(G&&G.tut) tutTip(); }
+const left=()=>Math.max(0,dur-((pausedAt||Date.now())-t0)/1000);
+setInterval(()=>{ if(upd) try{upd()}catch(e){console.error(e)} if(dur&&onTimeout&&left()<=0){const f=onTimeout;onTimeout=null;f();} },200);
+function topbar(){ const me=G.players[0];
+  return h('div',null,h('div',{class:'topbar'},h('div',{class:'minilogo',html:FISH(28)+'<span>PHISH MARKET</span>'}),h('span',{class:'tag'},'Round '+(G.round+1)+' of '+NR())),
+    h('div',{class:'coinbar'},h('span',{class:'pill coins',id:'coins'},'💰 '+me.coins),h('span',{class:'pill streak',id:'streak'},'🔥 Streak '+G.streak))); }
+function bumpCoins(){ const c=$('#coins'),s=$('#streak'); if(c){c.textContent='💰 '+G.players[0].coins;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');} if(s) s.textContent='🔥 Streak '+G.streak; }
+function timerLine(){ const el=h('div',{class:'timerline'},h('i')); return {el,upd:()=>{const r=left();el.firstChild.style.width=(dur?r/dur*100:0)+'%';el.classList.toggle('low',r<=5);}}; }
+
+/* ---------- HOME ---------- */
+function homeView(){
+  const jerr=h('div',{class:'err',style:'display:none;width:100%'}), jc=h('input',{type:'text',maxlength:'4',placeholder:'CODE',style:'text-align:center;width:100px;text-transform:uppercase'});
+  const joinRow=h('div',{class:'row',style:'justify-content:center'},jc,h('button',{class:'btn blue',onclick:()=>{saveMe();jc.value.trim().length===4?mpJoin(jc.value.trim(),jerr):(jerr.textContent='Type the 4-letter room code',jerr.style.display='block');}},'🔑 Join room'),jerr);
+  const prev=h('div',{class:'av big',html:avSVG(ME.av)});
+  const start=h('button',{class:'btn pink',style:'font-size:22px;padding:14px 30px',disabled:!ME.name||null,onclick:()=>{saveMe();MODE==='multi'?mpJoin('',jerr):newGame();}},MODE==='multi'?(FMT==='quick'?'⚡ CREATE QUICK ROOM':'🏆 CREATE STANDARD ROOM'):'▶ START TUTORIAL');
+  const nameIn=h('input',{type:'text',maxlength:'14',placeholder:'Your nickname',value:ME.name,style:'text-align:center;font-size:20px;width:min(80vw,280px)',oninput:e=>{ME.name=e.target.value.trim()?cleanName(e.target.value):'';saveMe();start.disabled=!ME.name;}});
+  return {el:h('div',null,
+    h('div',{class:'logo',style:'margin-top:10px'},h('span',{class:'fishswim',html:FISH(70)}),h('div',{class:'word'},'PHISH ',h('span',null,'MARKET'))),
+    h('p',{class:'center',style:'font-weight:900;font-size:19px'},'Sell silly stuff. Spot the scams. Don\'t get phished! 🎣'),
+    h('div',{class:'card col',style:'align-items:center;text-align:center'},prev,
+      h('button',{class:'btn sm white',onclick:()=>{ME.av=AVOPTS.map(([_,c])=>Math.floor(Math.random()*c)).join(',');prev.innerHTML=avSVG(ME.av);saveMe();}},'🎲 New look'),
+      nameIn,start,MODE==='multi'?joinRow:null,h('button',{class:'btn sm white',onclick:()=>{ if(MODE==='multi'&&FMT) FMT=null; else MODE=null; render(); }},'← Back')),
+    h('div',{class:'card'},h('h3',null,MODE==='multi'?(FMT==='quick'?'How to play (Quick: 1 round)':'How to play (Standard: 3 rounds)'):'How to play (2 guided rounds)'),
+      h('ol',{class:'howto',style:'font-weight:700'},
+        h('li',null,'You get a silly product. It\'s secretly ',h('b',null,'REAL ✅'),' or a ',h('b',null,'SCAM 🎣'),'.'),
+        h('li',null,'Draw it, pick a sneaky ad, and post it.'),
+        h('li',null,'Shop the other ads: ',h('b',null,'🛒 Buy, 🙅 Skip, or 🚩 Scam!')),
+        h('li',null,'Most 💰 coins after '+(MODE==='multi'?(FMT==='quick'?'1 round':'3 rounds'):'2 rounds')+' wins!'))))};
+}
+
+/* ---------- SECRET ---------- */
+function secretView(){
+  const a=G.ads[0];
+  return {el:h('div',null,topbar(),
+    h('div',{class:'card center'},h('div',{class:'bungee',style:'font-size:24px'},'Round '+(G.round+1)+' of '+NR()),h('div',{style:'font-weight:800'},'Your role: '+(a.real?'Influencer':'Scammer'))),
+    h('div',{class:'card secretcard'},h('div',{style:'font-weight:900;font-size:18px'},'This round you\'re selling…'),h('div',{class:'prod'},a.name),
+      h('div',{style:'margin:8px 0'},h('span',{class:'badge',style:'background:'+(a.real?'#1a8f5c':'#e02424')},a.real?'REAL ✅':'SCAM 🎣')),
+      h('p',{style:'font-weight:800'},a.real?'It\'s the real deal. Make people want it!':'It doesn\'t exist! Trick people into buying… but if they flag you, you lose 💰10 each.'),
+      h('div',{class:'secret'},'🤫 Keep it secret!'),
+      h('button',{class:'btn pink',style:'margin-top:10px',onclick:()=>go('draw')},'✏️ Draw it!')))};
+}
+
+/* ---------- DRAW ---------- */
+function drawView(){
+  const a=G.ads[0], tl=timerLine(); const dr={bg:0,s:[]}; let pen=false,color=1,drawing=null,done=false;
+  const cv=h('canvas',{width:'720',height:'720'}); const box=h('div',{class:'canvasbox'},cv);
+  const redraw=()=>paint(cv,dr);
+  const toG=e=>{const r=cv.getBoundingClientRect();return [clamp(Math.round((e.clientX-r.left)/r.width*(G_-1)),0,G_-1),clamp(Math.round((e.clientY-r.top)/r.height*(G_-1)),0,G_-1)];};
+  cv.addEventListener('pointerdown',e=>{ if(done) return; e.preventDefault(); drawing={c:pen?9:color,w:pen?0:1,p:[toG(e)]}; dr.s.push(drawing); try{cv.setPointerCapture(e.pointerId)}catch(_){} redraw(); });
+  cv.addEventListener('pointermove',e=>{ if(!drawing) return; e.preventDefault(); const pt=toG(e),l=drawing.p[drawing.p.length-1]; if(pt[0]===l[0]&&pt[1]===l[1]) return; drawing.p.push(pt); redraw(); });
+  const end=()=>{drawing=null}; cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  const sws=[]; const penBtn=h('button',{class:'btn sm white',onclick:()=>{pen=true;sync();}},'🖊️ Outline');
+  const sync=()=>{penBtn.classList.toggle('on',pen);sws.forEach((s,k)=>s.classList.toggle('on',!pen&&k+1===color));};
+  const swatches=h('div',{class:'swatches',style:'justify-content:center'},penBtn,[1,2,3,4,5,6,7,8].map(ci=>{const s=h('div',{class:'sw',style:'background:'+COLORS[ci],onclick:()=>{pen=false;color=ci;sync();}});sws.push(s);return s;}));
+  function finish(){ if(done) return; done=true; a.d=enc(dr); go('ad'); }
+  setTimeout(()=>{redraw();sync();});
+  return {el:h('div',null,topbar(),tl.el,roleBar(a),
+    h('p',{class:'center',style:'font-weight:900;font-size:19px;margin:10px 0'},'Draw your ',h('span',{class:'prod',style:'font-size:18px'},a.name)),
+    h('div',{class:'single'},box,swatches,
+      h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn sm white',onclick:()=>{dr.s.pop();redraw();}},'↩️ Undo'),h('button',{class:'btn sm white',onclick:()=>{dr.s=[];redraw();}},'🗑️ Clear'),h('button',{class:'btn green',onclick:finish},'✅ Done!')))),
+    upd:tl.upd,timer:DRAW_SECS,timeout:finish};
+}
+
+/* ---------- PICK AD ---------- */
+function adView(){
+  const a=G.ads[0]; const opts=shuffle([0,1,2,3,4,5]).slice(0,3); a.cap=opts[0]; a.price=15;
+  const prev=h('div',{class:'single'}); let first=true; const rp=()=>{prev.innerHTML='';const ph=phoneEl(a); if(!first) ph.style.animation='none'; first=false; prev.append(ph);};
+  const capBtns=opts.map(c=>h('div',{class:'capopt',onclick:()=>{a.cap=c;capBtns.forEach((b,k)=>b.classList.toggle('on',opts[k]===c));rp();}},h('div',null,CAPS[c][1](a.name)),h('div',{style:'margin-top:6px'},tacChip(CAPS[c][0]))));
+  capBtns[0].classList.add('on');
+  const prBtns=PRICES.map(p=>h('button',{class:'btn white',onclick:()=>{a.price=p;prBtns.forEach((b,k)=>b.classList.toggle('on',PRICES[k]===p));rp();}},'💰'+p));
+  prBtns[1].classList.add('on');
+  setTimeout(rp);
+  return {el:h('div',null,topbar(),
+    h('div',{class:'grid2'},
+      h('div',{class:'card col'},h('h3',null,'1. Pick your sneaky ad'),h('div',{class:'capopts'},capBtns),
+        h('h3',{style:'margin-top:8px'},'2. Set your price'),h('div',{class:'prices'},prBtns),
+        h('div',{class:'small muted'},a.real?'Cheaper = more buyers. Pricier = more coins per sale.':'Scam tip: a cheap price looks like a great deal…'),
+        h('button',{class:'btn pink',style:'margin-top:8px',onclick:()=>{ if(G.mp){mpAct('ad',{d:a.d,cap:a.cap,price:a.price});go('mwait');return;} G.qi=0;go('shop');}},'📢 Post it & go shopping!')),
+      prev))};
+}
+
+/* ---------- SHOP (one ad at a time) ---------- */
+function shopView(){
+  const idx=G.queue[G.qi], a=G.ads[idx], tl=timerLine(); let decided=false;
+  const dots=h('div',{class:'dots'},G.queue.map((_,k)=>h('span',{class:k<G.qi?'done':k===G.qi?'cur':''})));
+  const phoneBox=h('div',{class:'single'},phoneEl(a));
+  const choiceRow=h('div',{class:'choices'});
+  const result=h('div',{style:'width:100%'});
+  function decide(ch,auto){
+    if(decided) return; decided=true; dur=0; choiceRow.remove(); tl.el.remove();
+    if(G.mp) mpAct('choose',{seller:MP.ids[idx],ch}).then(r=>{a.real=r.real;G.players[0].coins=r.coins;G.players[0].st=r.st;fin(ch,auto,r.d);}); else fin(ch,auto,applyChoice(0,a,ch));
+  }
+  function fin(ch,auto,d){ G.my.push({idx,ch,d});
+    const good=d>0, bad=d<0;
+    if(ch==='flag'&&!a.real||ch==='buy'&&a.real) {G.streak++;G.best=Math.max(G.best,G.streak);} else if(bad) G.streak=0;
+    const msg= ch==='buy'&&a.real?['🎉 Great buy!','It was real. +💰5']:
+               ch==='buy'?['🎣 PHISHED!',`It was a scam. You lost 💰${a.price}.`]:
+               ch==='flag'&&!a.real?['🕵️ Nice catch!','It was a scam! +💰10']:
+               ch==='flag'?['😬 False alarm!','That one was real. −💰5']:
+               a.real?['🙅 Skipped','It was actually real. No coins lost.']:['🙅 Smart skip!','It was a scam. You dodged it!'];
+    phoneBox.innerHTML=''; const ph=phoneEl(a,{reveal:true}); if(bad) ph.classList.add('shake'); phoneBox.append(ph);
+    result.append(h('div',{class:'resultcard '+(good?'good':bad?'bad':'meh')},auto?h('div',{class:'small'},'⏱️ Too slow! You impulse-bought it.'):null,h('div',{class:'big'},msg[0]),h('div',null,msg[1]),
+      h('div',{style:'margin-top:8px;text-align:left'},cluesFor(a).map(c=>h('div',{class:'small',style:'margin:3px 0'},c)),h('div',{class:'small',style:'margin-top:4px'},'This ad used ',tacChip(CAPS[a.cap][0]),' ',TACTICS[CAPS[a.cap][0]].d))),
+      h('button',{class:'btn pink',style:'margin-top:12px;width:100%',onclick:next},G.qi+1<G.queue.length?'Next ad ➜':'See round results 🏁'));
+    bumpCoins();
+  }
+  function next(){ G.qi++; if(G.qi<G.queue.length) render(); else { if(G.mp){ if(G.pendingEnd){const m=G.pendingEnd;G.pendingEnd=null;mpMsg(m,true);} else go('mwait'); } else {finishRound(); go('roundend');} } }
+  choiceRow.append(h('button',{class:'btn green',onclick:()=>decide('buy')},'🛒 Buy'),h('button',{class:'btn white',onclick:()=>decide('skip')},'🙅 Skip'),h('button',{class:'btn pink',onclick:()=>decide('flag')},'🚩 Scam!'));
+  return {el:h('div',null,topbar(),dots,h('div',{style:'height:8px'}),tl.el,h('div',{style:'height:10px'}),
+    h('div',{class:'single'},phoneBox,h('div',{class:'pricetag'},'Price: 💰'+a.price),choiceRow,result)),
+    upd:tl.upd,timer:SHOP_SECS,timeout:()=>decide('buy',true)};
+}
+function finishRound(){
+  TUT[G.round].ch.forEach((str,k)=>{ const b=k+1; let n=0; G.ads.forEach((ad,i)=>{ if(i!==b) applyChoice(b,ad,{b:'buy',s:'skip',f:'flag'}[str[n++]]); }); });
+}
+
+/* ---------- ROUND END ---------- */
+function board(){
+  const max=Math.max(...G.players.map(p=>p.coins),1);
+  const rows=G.players.map((p,i)=>({p,i})).sort((x,y)=>y.p.coins-x.p.coins);
+  const el=h('div',{class:'board'},rows.map(({p,i})=>{ const bar=h('i',{style:'width:0%'}); setTimeout(()=>bar.style.width=Math.max(4,p.coins/max*100)+'%',50);
+    return h('div',{class:'brow'+(i===0?' me':'')},avEl(p.av),h('div',{style:'width:70px'},p.name),h('div',{class:'barw'},bar),h('div',{class:'amt'},'💰'+p.coins)); }));
+  return el;
+}
+function roundEndView(){
+  const mine=G.ads[0], sales=mine.sales||0, flags=mine.flags||0;
+  const earned=sales*mine.price-(mine.real?0:flags*10);
+  const verdict=mine.real?(sales?`${sales} player${sales===1?'':'s'} bought your ${mine.name}! +💰${sales*mine.price}`:`Nobody bought your ${mine.name}. Maybe try a lower price?`)
+    :(flags?`🚨 BUSTED! ${flags} player${flags===1?'':'s'} flagged your scam. You still sold ${sales}. Net ${earned>=0?'+':'−'}💰${Math.abs(earned)}`:`😈 Your scam fooled everyone! ${sales} sold. +💰${earned}`);
+  const caught=G.my.filter(m=>m.d>0||(m.ch==='skip'&&!G.ads[m.idx].real)).length;
+  return {el:h('div',null,topbar(),
+    h('div',{class:'phase'},'🏁 Round '+(G.round+1)+' results'),
+    ((G.tut||G.mp)?galleryCard():null),h('div',{class:'card center'},h('h3',null,(G.tut||G.mp)?'📊 Your result':'📢 Your ad'),(G.tut||G.mp)?null:h('div',{class:'single'},(()=>{const ph=phoneEl(mine,{reveal:true});ph.style.width='min(64vw,240px)';return ph;})()),h('p',{style:'font-weight:900;font-size:18px'},verdict)),
+    h('div',{class:'card center'},h('h3',null,'🛍️ Your shopping'),h('p',{style:'font-weight:900;font-size:18px'},`${caught} of ${G.my.length} smart choices · 🔥 best streak ${G.best}`)),
+    h('div',{class:'card'},h('h3',null,'🏆 Leaderboard'),board()),
+    h('div',{class:'center'},h('button',{class:'btn pink',style:'font-size:20px',onclick:()=>{ if(G.mp){mpAct('ready');go('mwait');} else if(G.round+1<NR()){G.round++;startRound();} else go('final'); }},G.round+1<NR()?'Next round ➜':'🏆 Final results')))};
+}
+
+/* ---------- FINAL ---------- */
+function finalView(){
+  const P=G.players, rank=[...P].sort((a,b)=>b.coins-a.coins), place=rank.indexOf(P[0])+1, s=P[0].st;
+  const title=s.caught>=3?'🕵️ Scam Spotter Pro':s.phished===0?'🛡️ Unphishable':s.caught>=1?'🔎 Junior Detective':'🎣 Fresh Fish';
+  return {el:h('div',null,
+    h('div',{class:'phase',style:'margin-top:16px'},place===1?'🥇 YOU WIN!':place===2?'🥈 So close!':'🎉 Game over!'),
+    h('div',{class:'card center'},h('div',{style:'display:flex;justify-content:center'},avEl(P[0].av,'big')),h('div',{class:'bungee',style:'font-size:26px;margin-top:8px'},title),
+      h('p',{style:'font-weight:800'},`🕵️ Scams caught: ${s.caught} · 🎣 Times phished: ${s.phished} · ✅ Good buys: ${s.good} · 🔥 Best streak: ${G.best}`)),
+    h('div',{class:'card'},h('h3',null,'🏆 Final leaderboard'),board()),
+    h('div',{class:'card'},h('h3',null,'🧠 Remember'),h('ul',{style:'font-weight:700'},h('li',null,'Check the username, the link, and the comments.'),h('li',null,'Nice-looking ads can still be scams. Look closer when you\'re unsure.'),h('li',null,'Hurry-up messages ("only 3 left!", "10 minutes!") are designed to rush you.'),h('li',null,'Skipping is always okay!'))),
+    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn pink',style:'font-size:20px',onclick:()=>G.mp?mpLeave():newGame()},G.mp?'🔁 New room':'🔁 Replay tutorial'),h('button',{class:'btn white',onclick:()=>{G&&G.mp?mpLeave():(G=null,render());}},'🏠 Home'),G.tut?h('button',{class:'btn blue',onclick:()=>{G=null;MODE='multi';render();}},'👥 Try Multiplayer'):null))};
+}
+/* ================= MULTIPLAYER (LAN) ================= */
+let MODE=null, MP=null, FMT=null;
+const NR=()=>G.tut?TROUNDS:((MP&&MP.rounds)||ROUNDS);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const mpAct=(a,x)=>post('/api/act',{pid:MP.pid,a,...x});
+async function mpJoin(code,errEl){
+  const fail=m=>{ if(errEl){errEl.textContent=m;errEl.style.display='block';} };
+  if(!ME.name) return fail('Enter a nickname first');
+  try{
+    const r=await post('/api/join',{name:ME.name,av:ME.av,code,fmt:FMT}); if(r.err) return fail(r.err);
+    MP={pid:r.pid,code:r.code,hostId:null,lobby:[],ids:[]};
+    G={mp:true,phase:'lobby',round:0,players:[],ads:[],streak:0,best:0};
+    MP.es=new EventSource('/api/stream?pid='+r.pid);
+    MP.es.onmessage=e=>mpMsg(JSON.parse(e.data));
+    MP.es.onerror=()=>{ if(MP){ alert('Lost connection to the game server.'); mpLeave(); } };
+    render();
+  }catch(e){ fail("Can't reach the game server. Open this page from the LAN server address."); }
+}
+function mpLeave(){ if(MP){ const es=MP.es; MP=null; try{es.close()}catch(_){} } G=null; render(); }
+function mpMsg(m,force){
+  if(!MP||!G) return;
+  if(m.t==='lobby'){ MP.hostId=m.host; MP.rounds=m.rounds; MP.lobby=m.players; if(G.phase==='lobby') render(); }
+  else if(m.t==='start'){ const all=[m.players.find(p=>p.id===MP.pid)].concat(m.players.filter(p=>p.id!==MP.pid)); MP.ids=all.map(p=>p.id);
+    G.players=all.map(p=>({name:p.name,av:p.av,coins:START,st:{caught:0,phished:0,good:0,oops:0}})); G.streak=0; G.best=0; }
+  else if(m.t==='round'){ G.round=m.round; G.my=[]; G.ads=[{seller:0,real:m.real,bad:m.bad,name:m.name,surface:m.surface,seed:m.seed,d:null,cap:0,price:15}]; go('secret'); }
+  else if(m.t==='prog'){ const e=$('#prog'); if(e) e.textContent=m.n+' of '+m.total+' players done'; }
+  else if(m.t==='shop'){ G.ads=[G.ads[0]]; G.queue=[];
+    for(let i=1;i<MP.ids.length;i++){ const x=m.ads.find(a=>a.id===MP.ids[i]); if(x){ G.ads[i]={seller:i,real:null,name:x.name,bad:x.bad,surface:x.surface,seed:x.seed,d:x.d,cap:x.cap,price:x.price}; G.queue.push(i); } }
+    G.queue=shuffle(G.queue); G.pendingEnd=null; G.qi=0; G.my=[]; go(G.queue.length?'shop':'mwait'); }
+  else if(m.t==='roundend'&&G.phase==='shop'&&!force){ G.pendingEnd=m; }
+  else if(m.t==='roundend'||m.t==='final'){
+    m.p.forEach(q=>{ const i=MP.ids.indexOf(q.id); if(i<0) return; G.players[i].coins=q.coins; G.players[i].st=q.st; });
+    if(m.t==='roundend') G.ads=MP.ids.map((id,i)=>{ const q=m.p.find(x=>x.id===id); return q&&q.ad?{seller:i,...q.ad,sales:q.sales,flags:q.flags}:null; });
+    go(m.t==='final'?'final':'roundend'); }
+}
+function modeView(){
+  const card=(e,t,d,b,fn)=>h('div',{class:'card center col',style:'align-items:center'},h('div',{style:'font-size:52px'},e),h('h3',null,t),h('p',{style:'font-weight:700;margin:0'},d),h('button',{class:'btn pink',onclick:fn},b));
+  return {el:h('div',null,
+    h('div',{class:'logo',style:'margin-top:10px'},h('span',{class:'fishswim',html:FISH(70)}),h('div',{class:'word'},'PHISH ',h('span',null,'MARKET'))),
+    h('p',{class:'center',style:'font-weight:900;font-size:19px'},'Choose a game mode'),
+    h('div',{class:'grid2'},
+      card('🎓','Tutorial','Learn the game in 2 guided rounds against 3 bots: one as an influencer, one as a scammer.','▶ Start tutorial',()=>{MODE='single';render();}),
+      card('👥','Multiplayer (LAN)','2 to 8 friends on the same Wi-Fi. One makes a room, the rest join with its code.','🌐 Play together',()=>{MODE='multi';render();})))};
+}
+function fmtView(){
+  const card=(e,t,d,f)=>h('div',{class:'card center col',style:'align-items:center'},h('div',{style:'font-size:52px'},e),h('h3',null,t),h('p',{style:'font-weight:700;margin:0'},d),h('button',{class:'btn pink',onclick:()=>{FMT=f;render();}},'Choose '+t));
+  return {el:h('div',null,h('p',{class:'center',style:'font-weight:900;font-size:19px;margin-top:14px'},'Choose a multiplayer mode'),
+    h('div',{class:'grid2'},card('🏆','Standard','3 rounds. The full game.','standard'),card('⚡','Quick','1 round. A fast game.','quick')),
+    h('p',{class:'center small muted'},"Joining a friend's room? Pick either one. The host's mode applies."),
+    h('div',{class:'center'},h('button',{class:'btn sm white',onclick:()=>{MODE=null;render();}},'← Back')))};
+}
+function lobbyView(){
+  return {el:h('div',null,h('div',{class:'card center col',style:'align-items:center'},
+    h('div',{class:'small muted'},'Room code: friends type this to join'),h('div',{class:'code'},MP.code),h('div',{class:'tag'},MP.rounds===1?'⚡ Quick · 1 round':'🏆 Standard · '+(MP.rounds||ROUNDS)+' rounds'),
+    h('div',{class:'lobbylist',style:'width:100%;text-align:left'},MP.lobby.map(p=>h('div',{class:'lobbyitem'},h('div',{class:'row'},avEl(p.av),h('span',null,p.name+(p.id===MP.pid?' (you)':''))),p.id===MP.hostId?h('span',{class:'tag'},'👑 host'):null))),
+    MP.hostId===MP.pid?h('button',{class:'btn pink',disabled:MP.lobby.length<2||null,onclick:()=>mpAct('start')},MP.lobby.length<2?'Waiting for players (need 2+)…':'▶ Start game'):h('p',{style:'font-weight:900;margin:0'},'⏳ Waiting for the host to start…'),
+    h('button',{class:'btn sm white',onclick:mpLeave},'← Leave room')))};
+}
+function mwaitView(){
+  return {el:h('div',null,G.players.length?topbar():null,h('div',{class:'card center'},h('div',{class:'phase'},'⏳ Waiting for other players…'),h('span',{class:'fishswim',style:'display:inline-block',html:FISH(60)}),h('p',{id:'prog',style:'font-weight:900'},'')))};
+}
+function tacChip(t){ const T=TACTICS[t]; return h('span',{class:'tacchip hastip',tabindex:'0',style:'background:'+T.c,onclick:e=>e.currentTarget.classList.toggle('open')},T.e+' '+T.n,h('span',{class:'tt'},T.d)); }
+render();
+
+</script>
+</body>
+</html>
