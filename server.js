@@ -1,7 +1,7 @@
 // Phish Market LAN server. Zero dependencies: just Node 16+ (`node server.js`).
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
-const PORT=process.env.PORT||3000, ROUNDS=3, START=50, MAXP=8;
-const PRODUCTS=[['Donut Floatie','Bagel Floatie'],['Soup-Cooling Spoon','Soup-Heating Spoon'],['Pizza Sleeping Bag','Pizza Blanket'],['Inflatable Pants','Inflatable Shorts'],['Ear-Shaped Headphones','Ear-Shaped Earmuffs'],['Personal Shade Cloud','Personal Thunderstorm'],['Anti-Gravity Hover Backpack','Anti-Gravity Hover Suitcase'],['Banana Protector Case','Fresh Banana Peel'],['Toe Hats','Finger Hats'],['Glow-in-the-Dark Socks','Glow-in-the-Dark Sandals']];
+const PORT=process.env.PORT||3000, ROUNDS=3, START=50, MAXP=16;
+const PRODUCTS=[['Donut Floatie','Bagel Floatie'],['Soup-Cooling Spoon','Soup-Heating Spoon'],['Pizza Sleeping Bag','Pizza Blanket'],['Inflatable Pants','Inflatable Shorts'],['Ear-Shaped Headphones','Ear-Shaped Earmuffs'],['Personal Shade Cloud','Personal Thunderstorm'],['Anti-Gravity Hover Backpack','Anti-Gravity Hover Suitcase'],['Banana Protector Case','Fresh Banana Peel'],['Toe Hats','Finger Hats'],['Glow-in-the-Dark Socks','Glow-in-the-Dark Sandals'],['Umbrella Hat','Umbrella Socks'],['Self-Stirring Mug','Self-Spilling Mug'],['Pocket Fan Necklace','Pocket Heater Necklace'],['Shoelace Flashlights','Shoelace Candles'],['Pancake Flipping Gloves','Pancake Melting Gloves'],['Backpack Pillow','Backpack Brick']];
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const rooms={}, byId={};
@@ -18,7 +18,7 @@ function startRound(r){
   r.phase='ad'; r.shopAds=[];
   ps.forEach((p,i)=>{ const P=PRODUCTS[prods[i]], real=reals[i];
     p.ad={real,name:real?P[0]:(Math.random()<.6?P[1]:P[0]),...look(real),seed:rint(1,1e9),d:null,cap:0,price:15,sales:0,flags:0};
-    p.sent=false;p.ready=false;p.chosen=new Set();
+    p.sent=false;p.done=false;p.ready=false;p.chosen=new Set();
     send(p,'round',{round:r.round,name:p.ad.name,real,surface:p.ad.surface,bad:p.ad.bad,seed:p.ad.seed}); });
 }
 const need=(r,p)=>r.shopAds.filter(a=>a.id!==p.id).length;
@@ -30,8 +30,8 @@ function check(r){
       r.shopAds=ps.map(p=>({id:p.id,name:p.ad.name,surface:p.ad.surface,bad:p.ad.bad,seed:p.ad.seed,d:p.ad.d,cap:p.ad.cap,price:p.ad.price}));
       ps.forEach(p=>send(p,'shop',{ads:r.shopAds.filter(a=>a.id!==p.id)})); check(r); }
   } else if(r.phase==='shop'){
-    bc(r,'prog',{n:ps.filter(p=>p.chosen.size>=need(r,p)).length,total:ps.length});
-    if(ps.every(p=>p.chosen.size>=need(r,p))){ r.phase='end'; ps.forEach(p=>p.ready=false); bc(r,'roundend',stats(r)); }
+    bc(r,'prog',{n:ps.filter(p=>p.done).length,total:ps.length});
+    if(ps.every(p=>p.done)){ r.phase='end'; ps.forEach(p=>p.ready=false); bc(r,'roundend',stats(r)); }
   } else if(r.phase==='end'){
     bc(r,'prog',{n:ps.filter(p=>p.ready).length,total:ps.length});
     if(ps.every(p=>p.ready)){ if(++r.round<r.rounds) startRound(r); else finish(r); }
@@ -66,6 +66,7 @@ function action(b){
       if(ch==='buy'){ t.coins+=a.price; a.sales++; if(a.real){d=5;p.st.good++;} else {d=-a.price;p.st.phished++;} }
       else if(ch==='flag'){ a.flags++; if(a.real){d=-5;p.st.oops++;} else {d=10;p.st.caught++;t.coins-=10;} }
       p.coins+=d; check(r); return {d,real:a.real,coins:p.coins,st:p.st}; }
+    case 'shopdone': if(r.phase!=='shop'||p.chosen.size<need(r,p)) return {err:'Not yet'}; p.done=true; check(r); return {ok:1};
     case 'ready': if(r.phase!=='end') return {err:'Not now'}; p.ready=true; check(r); return {ok:1};
   }
   return {err:'Unknown action'};

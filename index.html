@@ -242,7 +242,8 @@ details summary{cursor:pointer;font-weight:900}
 .tt{display:none;position:absolute;z-index:50;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:210px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.3;text-align:left;pointer-events:none;white-space:normal}
 .hastip:hover .tt,.hastip:focus .tt,.hastip.open .tt{display:block}
 .rolebar{text-align:center;margin:8px 0;font-weight:900}
-.gallery{display:grid;gap:10px}
+.gallery{display:grid;gap:10px;grid-template-columns:repeat(var(--c,2),1fr)}
+@media(max-width:560px){.gallery{grid-template-columns:repeat(var(--cm,2),1fr)}}
 .gcell{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:3px 3px 0 var(--ink);text-align:center;font-weight:800;color:var(--ink)}
 .gcell canvas{width:100%;border:2px solid var(--ink);border-radius:8px;display:block}
 .gcell.real{border-color:var(--green)}.gcell.scam{border-color:var(--red)}
@@ -364,7 +365,7 @@ function paint(cv,dr){
 
 
 /* ================= V3: SIMPLE & FUN ================= */
-const START=50, ROUNDS=3, PRICES=[5,15,30], DRAW_SECS=45, SHOP_SECS=15;
+const START=50, ROUNDS=3, PRICES=[5,15,30], DRAW_SECS=45, SHOP_SECS=15, PRE_SECS=10, AD_SECS=30, END_SECS=10;
 const CAPS=[
   [0,P=>`Only 3 ${P}s left in the WHOLE world 😱 Grab yours before they're gone!!`],
   [1,P=>`⏰ 10 MINUTES LEFT to get ${P} at this price!! Hurry!!`],
@@ -455,7 +456,7 @@ function tutTip(){
 function galleryCard(){
   const list=G.ads.map((a,i)=>a?[a,i]:null).filter(Boolean), cols=Math.ceil(Math.sqrt(list.length));
   return h('div',{class:'card'},h('h3',null,'📸 Round gallery'),h('p',{class:'small muted',style:'margin:0 0 8px'},'Tap an ad to see its tactic and the clues to look out for.'),
-    h('div',{class:'gallery',style:'grid-template-columns:repeat('+cols+',1fr)'},list.map(([a,i])=>{ const cv=h('canvas',{width:'220',height:'220'}); paint(cv,dec(a.d));
+    h('div',{class:'gallery',style:'--c:'+cols+';--cm:'+Math.min(cols,3)},list.map(([a,i])=>{ const cv=h('canvas',{width:'220',height:'220'}); paint(cv,dec(a.d));
       return h('button',{class:'gcell '+(a.real?'real':'scam'),onclick:()=>adDetail(a)},cv,h('div',{class:'gname'},a.name),h('div',{class:'small'},i?G.players[i].name:'You'),h('span',{class:'gstamp'},a.real?'REAL ✓':'SCAM 🎣'));})));
 }
 function adDetail(a){
@@ -544,14 +545,14 @@ function homeView(){
 
 /* ---------- SECRET ---------- */
 function secretView(){
-  const a=G.ads[0];
-  return {el:h('div',null,topbar(),
+  const a=G.ads[0], tl=G.mp?timerLine():null;
+  return {el:h('div',null,topbar(),tl?tl.el:null,
     h('div',{class:'card center'},h('div',{class:'bungee',style:'font-size:24px'},'Round '+(G.round+1)+' of '+NR()),h('div',{style:'font-weight:800'},'Your role: '+(a.real?'Influencer':'Scammer'))),
     h('div',{class:'card secretcard'},h('div',{style:'font-weight:900;font-size:18px'},'This round you\'re selling…'),h('div',{class:'prod'},a.name),
       h('div',{style:'margin:8px 0'},h('span',{class:'badge',style:'background:'+(a.real?'#1a8f5c':'#e02424')},a.real?'REAL ✅':'SCAM 🎣')),
       h('p',{style:'font-weight:800'},a.real?'It\'s the real deal. Make people want it!':'It doesn\'t exist! Trick people into buying… but if they flag you, you lose 💰10 each.'),
       h('div',{class:'secret'},'🤫 Keep it secret!'),
-      h('button',{class:'btn pink',style:'margin-top:10px',onclick:()=>go('draw')},'✏️ Draw it!')))};
+      h('button',{class:'btn pink',style:'margin-top:10px',onclick:()=>go('draw')},'✏️ Draw it!'))),upd:tl&&tl.upd,timer:G.mp?PRE_SECS:0,timeout:()=>go('draw')};
 }
 
 /* ---------- DRAW ---------- */
@@ -584,13 +585,15 @@ function adView(){
   const prBtns=PRICES.map(p=>h('button',{class:'btn white',onclick:()=>{a.price=p;prBtns.forEach((b,k)=>b.classList.toggle('on',PRICES[k]===p));rp();}},'💰'+p));
   prBtns[1].classList.add('on');
   setTimeout(rp);
-  return {el:h('div',null,topbar(),
+  const tl=G.mp?timerLine():null; let posted=false;
+  const post=()=>{ if(posted) return; posted=true; if(G.mp){mpAct('ad',{d:a.d,cap:a.cap,price:a.price});go('mwait');return;} G.qi=0;go('shop'); };
+  return {el:h('div',null,topbar(),tl?tl.el:null,
     h('div',{class:'grid2'},
       h('div',{class:'card col'},h('h3',null,'1. Pick your sneaky ad'),h('div',{class:'capopts'},capBtns),
         h('h3',{style:'margin-top:8px'},'2. Set your price'),h('div',{class:'prices'},prBtns),
         h('div',{class:'small muted'},a.real?'Cheaper = more buyers. Pricier = more coins per sale.':'Scam tip: a cheap price looks like a great deal…'),
-        h('button',{class:'btn pink',style:'margin-top:8px',onclick:()=>{ if(G.mp){mpAct('ad',{d:a.d,cap:a.cap,price:a.price});go('mwait');return;} G.qi=0;go('shop');}},'📢 Post it & go shopping!')),
-      prev))};
+        h('button',{class:'btn pink',style:'margin-top:8px',onclick:post},'📢 Post it & go shopping!')),
+      prev)),upd:tl&&tl.upd,timer:G.mp?AD_SECS:0,timeout:post};
 }
 
 /* ---------- SHOP (one ad at a time) ---------- */
@@ -617,8 +620,9 @@ function shopView(){
       h('div',{style:'margin-top:8px;text-align:left'},cluesFor(a).map(c=>h('div',{class:'small',style:'margin:3px 0'},c)),h('div',{class:'small',style:'margin-top:4px'},'This ad used ',tacChip(CAPS[a.cap][0]),' ',TACTICS[CAPS[a.cap][0]].d))),
       h('button',{class:'btn pink',style:'margin-top:12px;width:100%',onclick:next},G.qi+1<G.queue.length?'Next ad ➜':'See round results 🏁'));
     bumpCoins();
+    if(G.mp&&G.qi+1>=G.queue.length){ const t2=timerLine(); result.prepend(t2.el); result.append(h('div',{class:'small',style:'margin-top:6px;text-align:center'},'⏱️ Heading to the results automatically…')); upd=t2.upd; dur=END_SECS; t0=Date.now(); onTimeout=next; }
   }
-  function next(){ G.qi++; if(G.qi<G.queue.length) render(); else { if(G.mp){ if(G.pendingEnd){const m=G.pendingEnd;G.pendingEnd=null;mpMsg(m,true);} else go('mwait'); } else {finishRound(); go('roundend');} } }
+  function next(){ G.qi++; if(G.qi<G.queue.length) render(); else { if(G.mp){ mpAct('shopdone'); go('mwait'); } else {finishRound(); go('roundend');} } }
   choiceRow.append(h('button',{class:'btn green',onclick:()=>decide('buy')},'🛒 Buy'),h('button',{class:'btn white',onclick:()=>decide('skip')},'🙅 Skip'),h('button',{class:'btn pink',onclick:()=>decide('flag')},'🚩 Scam!'));
   return {el:h('div',null,topbar(),dots,h('div',{style:'height:8px'}),tl.el,h('div',{style:'height:10px'}),
     h('div',{class:'single'},phoneBox,h('div',{class:'pricetag'},'Price: 💰'+a.price),choiceRow,result)),
@@ -690,8 +694,7 @@ function mpMsg(m,force){
   else if(m.t==='prog'){ const e=$('#prog'); if(e) e.textContent=m.n+' of '+m.total+' players done'; }
   else if(m.t==='shop'){ G.ads=[G.ads[0]]; G.queue=[];
     for(let i=1;i<MP.ids.length;i++){ const x=m.ads.find(a=>a.id===MP.ids[i]); if(x){ G.ads[i]={seller:i,real:null,name:x.name,bad:x.bad,surface:x.surface,seed:x.seed,d:x.d,cap:x.cap,price:x.price}; G.queue.push(i); } }
-    G.queue=shuffle(G.queue); G.pendingEnd=null; G.qi=0; G.my=[]; go(G.queue.length?'shop':'mwait'); }
-  else if(m.t==='roundend'&&G.phase==='shop'&&!force){ G.pendingEnd=m; }
+    G.queue=shuffle(G.queue); G.pendingEnd=null; G.qi=0; G.my=[]; go(G.queue.length?'shop':'mwait'); if(!G.queue.length) mpAct('shopdone'); }
   else if(m.t==='roundend'||m.t==='final'){
     m.p.forEach(q=>{ const i=MP.ids.indexOf(q.id); if(i<0) return; G.players[i].coins=q.coins; G.players[i].st=q.st; });
     if(m.t==='roundend') G.ads=MP.ids.map((id,i)=>{ const q=m.p.find(x=>x.id===id); return q&&q.ad?{seller:i,...q.ad,sales:q.sales,flags:q.flags}:null; });
@@ -704,7 +707,7 @@ function modeView(){
     h('p',{class:'center',style:'font-weight:900;font-size:19px'},'Choose a game mode'),
     h('div',{class:'grid2'},
       card('🎓','Tutorial','Learn the game in 2 guided rounds against 3 bots: one as an influencer, one as a scammer.','▶ Start tutorial',()=>{MODE='single';render();}),
-      card('👥','Multiplayer (LAN)','2 to 8 friends on the same Wi-Fi. One makes a room, the rest join with its code.','🌐 Play together',()=>{MODE='multi';render();})))};
+      card('👥','Multiplayer (LAN)','2 to 16 friends on the same Wi-Fi. One makes a room, the rest join with its code.','🌐 Play together',()=>{MODE='multi';render();})))};
 }
 function fmtView(){
   const card=(e,t,d,f)=>h('div',{class:'card center col',style:'align-items:center'},h('div',{style:'font-size:52px'},e),h('h3',null,t),h('p',{style:'font-weight:700;margin:0'},d),h('button',{class:'btn pink',onclick:()=>{FMT=f;render();}},'Choose '+t));
